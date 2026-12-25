@@ -11,7 +11,30 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: gallery
+          POSTGRES_DB: gallery
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U gallery" --health-interval 3s --health-retries 20
+    env:
+      DB_HOST: localhost
+      POSTGRES_PASSWORD: ci-only
+      SECRET_KEY: temporary-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - run: python manage.py test
   publish:
+    needs: backend
     runs-on: ubuntu-latest
     environment:
       name: github-pages

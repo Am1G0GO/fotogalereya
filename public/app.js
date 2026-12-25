@@ -37,7 +37,7 @@ async function load(){
   render()
 }
 function rating(p){
-  return p.count?'★ '+(p.sum/p.count).toFixed(1).replace('.',',')+' · '+p.count:'Пока нет оценок'
+  return p.count?'★ '+(Math.round(10*p.sum/p.count)/10).toFixed(1).replace('.',',')+' · '+p.count:'Пока нет оценок'
 }
 function caption(el,p){
   el.querySelector('img').src=p.image
